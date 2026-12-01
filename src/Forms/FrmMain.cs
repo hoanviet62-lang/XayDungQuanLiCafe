@@ -101,7 +101,7 @@ namespace QuanLyQuanAn.Forms
             var btnP3_3 = TaoNut("3. Báo cáo Thống kê Doanh thu", 175, Color.DarkSlateBlue);
 
             // TODO (TV03): Thay MessageBox bằng lệnh mở Form của TV03 (VD: new FrmThongKe().ShowDialog();)
-          btnP3_1.Click += (_, _) => MessageBox.Show("Đang chờ Lộc bổ sung file FrmQuanLyBan.cs!", "Thông báo");
+          btnP3_1.Click += (_, _) => new FrmQuanLyBan().ShowDialog();
             btnP3_2.Click += (_, _) => new FrmQuanLyNhanVien().ShowDialog();
             btnP3_3.Click += (_, _) => new FrmThongKe().ShowDialog();
             grpPhan3.Controls.AddRange(new Control[] { btnP3_1, btnP3_2, btnP3_3 });
