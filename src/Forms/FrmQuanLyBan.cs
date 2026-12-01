@@ -9,7 +9,7 @@ namespace QuanLyQuanAn.Forms
 {
     public class FrmQuanLyBan : Form
     {
-        private readonly DataGridView dgvBan = new DataGridViSew();
+        private readonly DataGridView dgvBan = new DataGridView();
         private readonly TextBox txtTenBan = new TextBox();
         private readonly TextBox txtKhuVuc = new TextBox();
         private readonly NumericUpDown numSucChua = new NumericUpDown();
@@ -73,7 +73,9 @@ namespace QuanLyQuanAn.Forms
             Button btnNgung = TaoNut("Ngừng sử dụng", 285, 115);
             Button btnTai = TaoNut("Tải danh sách", 415, 115);
             Button btnMoi = TaoNut("Làm mới", 545, 115);
+            Button btnXoa = TaoNut("Xóa bàn", 675, 115);
 
+            btnXoa.Click += delegate { XoaBan(); };
             btnThem.Click += delegate { ThemBan(); };
             btnSua.Click += delegate { CapNhatBan(); };
             btnNgung.Click += delegate { NgungSuDungBan(); };
@@ -82,7 +84,7 @@ namespace QuanLyQuanAn.Forms
 
             pnlNhap.Controls.AddRange(new Control[] {
                 txtTenBan, txtKhuVuc, numSucChua, cboTrangThai,
-                btnThem, btnSua, btnNgung, btnTai, btnMoi
+                btnThem, btnSua, btnNgung, btnTai, btnMoi ,btnXoa
             });
 
             dgvBan.Dock = DockStyle.Fill;
@@ -332,7 +334,66 @@ namespace QuanLyQuanAn.Forms
                 MessageBox.Show("Lỗi ngừng sử dụng bàn.\n" + ex.Message, "Lỗi");
             }
         }
+        private void XoaBan()
+        {
+            if (maBanDangChon <= 0)
+            {
+                MessageBox.Show("Vui lòng chọn bàn cần xóa.");
+                return;
+            }
 
+            DialogResult xacNhan = MessageBox.Show(
+                "Bạn có chắc muốn xóa bàn " + txtTenBan.Text +
+                " khỏi cơ sở dữ liệu không?\n" +
+                "Bàn đang Trống cũng sẽ được xóa.",
+                "Xác nhận xóa",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning
+            );
+
+            if (xacNhan != DialogResult.Yes) return;
+
+            try
+            {
+                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+
+                    string sql = "DELETE FROM BanAn WHERE MaBan = @MaBan";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.Add("@MaBan", SqlDbType.Int)
+                            .Value = maBanDangChon;
+
+                        int ketQua = cmd.ExecuteNonQuery();
+
+                        if (ketQua == 0)
+                        {
+                            MessageBox.Show("Không tìm thấy bàn cần xóa.");
+                            return;
+                        }
+                    }
+                }
+
+                MessageBox.Show("Xóa bàn thành công!");
+
+                TaiDanhSachBan();
+                LamMoi();
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(
+                    "Không thể xóa bàn vì bàn có thể đang liên kết với hóa đơn.\n" +
+                    "Hãy sử dụng chức năng Ngừng sử dụng.\n\n" +
+                    ex.Message
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi xóa bàn: " + ex.Message);
+            }
+        }
         private void LamMoi()
         {
             maBanDangChon = 0;
