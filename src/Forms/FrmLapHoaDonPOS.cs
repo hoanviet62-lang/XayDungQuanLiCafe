@@ -13,11 +13,12 @@ namespace QuanLyQuanAn.Forms
         private readonly BanHangBUS _bus = new();
         private readonly MenuInventoryBUS _menuBus = new();
         private readonly List<ChiTietHoaDonDTO> _gioHang = new();
+        private List<MonAnDTO> _danhSachMon = new();
 
-        private ComboBox cboMon = null!;
         private NumericUpDown numSoLuong = null!;
         private TextBox txtMaBan = null!;
         private TextBox txtMaKhachHang = null!;
+        private DataGridView dgvMenu = null!;
         private DataGridView dgvGioHang = null!;
         private Label lblTongTien = null!;
         private Button btnThemMon = null!;
@@ -27,7 +28,7 @@ namespace QuanLyQuanAn.Forms
         public FrmLapHoaDonPOS()
         {
             Text = "Lập Hóa Đơn / Order (POS)";
-            Size = new Size(860, 540);
+            Size = new Size(1020, 600);
             StartPosition = FormStartPosition.CenterScreen;
             KhoiTaoGiaoDien();
             TaiDanhSachMon();
@@ -38,35 +39,71 @@ namespace QuanLyQuanAn.Forms
             var lblMaBan = new Label { Text = "Mã bàn:", Location = new Point(20, 20), AutoSize = true };
             txtMaBan = new TextBox { Location = new Point(85, 17), Width = 80, Text = "1" };
 
-            var lblMaKh = new Label { Text = "Mã KH (tùy chọn):", Location = new Point(185, 20), AutoSize = true };
-            txtMaKhachHang = new TextBox { Location = new Point(300, 17), Width = 80 };
+            var lblMaKh = new Label { Text = "Mã KH (tùy chọn):", Location = new Point(190, 20), AutoSize = true };
+            txtMaKhachHang = new TextBox { Location = new Point(315, 17), Width = 120 };
 
-            var lblMon = new Label { Text = "Chọn món:", Location = new Point(20, 60), AutoSize = true };
-            cboMon = new ComboBox { Location = new Point(85, 57), Width = 295, DropDownStyle = ComboBoxStyle.DropDownList };
+            var lblSl = new Label { Text = "Số lượng:", Location = new Point(460, 20), AutoSize = true };
+            numSoLuong = new NumericUpDown
+            {
+                Location = new Point(525, 17),
+                Size = new Size(75, 25),
+                Minimum = 1,
+                Maximum = 999,
+                Value = 1,
+                TextAlign = HorizontalAlignment.Right
+            };
 
-            var lblSl = new Label { Text = "Số lượng:", Location = new Point(400, 60), AutoSize = true };
-            numSoLuong = new NumericUpDown { Location = new Point(465, 57), Width = 70, Minimum = 1, Maximum = 999, Value = 1 };
-
-            btnThemMon = new Button { Text = "Thêm món", Location = new Point(555, 55), Size = new Size(110, 30) };
+            btnThemMon = new Button { Text = "Thêm món", Location = new Point(620, 15), Size = new Size(110, 30) };
             btnThemMon.Click += BtnThemMon_Click;
 
-            btnXoaMon = new Button { Text = "Xóa dòng", Location = new Point(675, 55), Size = new Size(110, 30) };
+            btnXoaMon = new Button { Text = "Xóa dòng", Location = new Point(740, 15), Size = new Size(110, 30) };
             btnXoaMon.Click += BtnXoaMon_Click;
+
+            var lblMenu = new Label
+            {
+                Text = "Danh sách thực đơn (chọn món hoặc bấm đúp để thêm)",
+                Location = new Point(20, 56),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+            };
+
+            dgvMenu = new DataGridView
+            {
+                Location = new Point(20, 80),
+                Size = new Size(460, 390),
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                BackgroundColor = Color.White
+            };
+            dgvMenu.CellDoubleClick += (_, _) => ThemMonDangChon();
+
+            var lblHoaDon = new Label
+            {
+                Text = "Chi tiết hóa đơn hiện tại",
+                Location = new Point(500, 56),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+            };
 
             dgvGioHang = new DataGridView
             {
-                Location = new Point(20, 100),
-                Size = new Size(805, 310),
+                Location = new Point(500, 80),
+                Size = new Size(485, 390),
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
                 ReadOnly = true,
-                AllowUserToAddRows = false
+                AllowUserToAddRows = false,
+                BackgroundColor = Color.White
             };
 
             lblTongTien = new Label
             {
                 Text = "Tổng tiền: 0 VNĐ",
-                Location = new Point(20, 430),
+                Location = new Point(20, 495),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 12, FontStyle.Bold)
             };
@@ -74,7 +111,7 @@ namespace QuanLyQuanAn.Forms
             btnLapHoaDon = new Button
             {
                 Text = "Lập Hóa Đơn",
-                Location = new Point(665, 425),
+                Location = new Point(825, 490),
                 Size = new Size(160, 40)
             };
             btnLapHoaDon.Click += BtnLapHoaDon_Click;
@@ -82,8 +119,9 @@ namespace QuanLyQuanAn.Forms
             Controls.AddRange(new Control[]
             {
                 lblMaBan, txtMaBan, lblMaKh, txtMaKhachHang,
-                lblMon, cboMon, lblSl, numSoLuong,
-                btnThemMon, btnXoaMon, dgvGioHang, lblTongTien, btnLapHoaDon
+                lblSl, numSoLuong, btnThemMon, btnXoaMon,
+                lblMenu, dgvMenu, lblHoaDon, dgvGioHang,
+                lblTongTien, btnLapHoaDon
             });
         }
 
@@ -91,10 +129,13 @@ namespace QuanLyQuanAn.Forms
         {
             try
             {
-                var dsMon = _menuBus.LayDanhSachMonAn();
-                cboMon.DataSource = dsMon;
-                cboMon.DisplayMember = "TenMon";
-                cboMon.ValueMember = "MaMon";
+                _danhSachMon = _menuBus.LayDanhSachMonAn();
+                dgvMenu.DataSource = _danhSachMon.Select(m => new
+                {
+                    m.MaMon,
+                    m.TenMon,
+                    m.DonGia
+                }).ToList();
             }
             catch (Exception ex)
             {
@@ -102,10 +143,23 @@ namespace QuanLyQuanAn.Forms
             }
         }
 
-        private void BtnThemMon_Click(object? sender, EventArgs e)
+        private MonAnDTO? LayMonDangChon()
         {
-            if (cboMon.SelectedItem is not MonAnDTO mon)
+            if (dgvMenu.CurrentRow == null || dgvMenu.CurrentRow.Index < 0)
+                return null;
+
+            int idx = dgvMenu.CurrentRow.Index;
+            return idx < _danhSachMon.Count ? _danhSachMon[idx] : null;
+        }
+
+        private void ThemMonDangChon()
+        {
+            var mon = LayMonDangChon();
+            if (mon == null)
+            {
+                MessageBox.Show("Vui lòng chọn một món trong danh sách thực đơn.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
+            }
 
             int soLuong = (int)numSoLuong.Value;
             var tonTai = _gioHang.FirstOrDefault(x => x.MaMon == mon.MaMon);
@@ -124,7 +178,13 @@ namespace QuanLyQuanAn.Forms
                 });
             }
 
+            numSoLuong.Value = 1;
             CapNhatBangVaTongTien();
+        }
+
+        private void BtnThemMon_Click(object? sender, EventArgs e)
+        {
+            ThemMonDangChon();
         }
 
         private void BtnXoaMon_Click(object? sender, EventArgs e)
@@ -158,6 +218,12 @@ namespace QuanLyQuanAn.Forms
 
         private void BtnLapHoaDon_Click(object? sender, EventArgs e)
         {
+            if (_gioHang.Count == 0)
+            {
+                MessageBox.Show("Vui lòng thêm ít nhất một món vào hóa đơn.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             try
             {
                 int maBan = int.TryParse(txtMaBan.Text.Trim(), out int b) && b > 0 ? b : 1;
