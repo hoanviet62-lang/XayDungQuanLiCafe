@@ -38,56 +38,96 @@ namespace QuanLyQuanAn.Forms
             Size = new Size(1000, 650);
             StartPosition = FormStartPosition.CenterScreen;
             Font = new Font("Segoe UI", 10);
+            BackColor = Color.FromArgb(245, 239, 230);
 
-            var panel = new Panel
+            Label lblTieuDe = new Label
             {
+                Text = "BÁO CÁO VÀ THỐNG KÊ QUÁN CAFE",
                 Dock = DockStyle.Top,
-                Height = 100,
-                BackColor = Color.WhiteSmoke
+                Height = 55,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font("Segoe UI", 17F, FontStyle.Bold),
+                ForeColor = Color.White,
+                BackColor = Color.FromArgb(78, 52, 46)
             };
 
-            panel.Controls.Add(new Label
-            {
-                Text = "Từ ngày:",
-                Location = new Point(20, 20),
-                AutoSize = true
-            });
+            
+var panel = new Panel
+{
+    Dock = DockStyle.Top,
+    Height = 125,
+    BackColor = Color.FromArgb(245, 239, 230)
+};
 
-            dtTuNgay.SetBounds(100, 17, 130, 28);
+Label lblTuNgay = new Label
+{
+    Text = "Từ ngày:",
+    Location = new Point(20, 20),
+    AutoSize = true
+};
 
-            panel.Controls.Add(new Label
-            {
-                Text = "Đến ngày:",
-                Location = new Point(260, 20),
-                AutoSize = true
-            });
+dtTuNgay.SetBounds(100, 15, 140, 30);
 
-            dtDenNgay.SetBounds(340, 17, 130, 28);
+Label lblDenNgay = new Label
+{
+    Text = "Đến ngày:",
+    Location = new Point(250, 20),
+    AutoSize = true
+};
 
-            var btnThongKe = new Button
-            {
-                Text = "Thống kê",
-                Location = new Point(500, 15),
-                Size = new Size(120, 35),
-                BackColor = Color.DarkSlateBlue,
-                ForeColor = Color.White
-            };
+dtDenNgay.SetBounds(350, 15, 140, 30);
 
-            lblTongDoanhThu.Location = new Point(20, 60);
+var btnThongKe = new Button
+{
+    Text = "Thống kê",
+    Location = new Point(520, 12),
+    Size = new Size(120, 36),
+    BackColor = Color.FromArgb(78, 52, 46),
+    ForeColor = Color.White,
+    FlatStyle = FlatStyle.Flat,
+    Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+    Cursor = Cursors.Hand
+};
 
-            panel.Controls.AddRange(new Control[]
-            {
-                dtTuNgay, dtDenNgay, btnThongKe, lblTongDoanhThu
-            });
+btnThongKe.FlatAppearance.BorderSize = 0;
+
+lblTongDoanhThu.Location = new Point(20, 65);
+lblTongDoanhThu.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+lblTongDoanhThu.ForeColor = Color.DarkGreen;
+
+panel.Controls.AddRange(new Control[]
+{
+    lblTuNgay,
+    dtTuNgay,
+    lblDenNgay,
+    dtDenNgay,
+    btnThongKe,
+    lblTongDoanhThu
+});
+
 
             var tabs = new TabControl
             {
                 Dock = DockStyle.Fill
             };
 
-            var tabDoanhThu = new TabPage("Doanh thu");
-            var tabNguyenLieu = new TabPage("Nguyên liệu cần nhập");
-            var tabNhanVien = new TabPage("Doanh thu theo nhân viên");
+            var tabDoanhThu = new TabPage("Doanh thu")
+            {
+                BackColor = Color.FromArgb(245, 239, 230)
+            };
+
+            var tabNguyenLieu = new TabPage("Nguyên liệu cần nhập")
+            {
+                BackColor = Color.FromArgb(245, 239, 230)
+            };
+
+            var tabNhanVien = new TabPage("Doanh thu theo nhân viên")
+            {
+                BackColor = Color.FromArgb(245, 239, 230)
+            };
+
+            tabs.DrawMode = TabDrawMode.Normal;
+            tabs.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 
             tabDoanhThu.Controls.Add(dgvDoanhThu);
             tabNguyenLieu.Controls.Add(dgvNguyenLieu);
@@ -99,6 +139,7 @@ namespace QuanLyQuanAn.Forms
 
             Controls.Add(tabs);
             Controls.Add(panel);
+            Controls.Add(lblTieuDe);
 
             btnThongKe.Click += (_, _) => ThongKe();
 
@@ -112,16 +153,48 @@ namespace QuanLyQuanAn.Forms
 
         private static DataGridView TaoGrid()
         {
-            return new DataGridView
+            DataGridView dgv = new DataGridView
             {
                 Dock = DockStyle.Fill,
                 ReadOnly = true,
-                AutoSizeColumnsMode =
-                    DataGridViewAutoSizeColumnsMode.Fill,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 AllowUserToAddRows = false,
-                SelectionMode =
-                    DataGridViewSelectionMode.FullRowSelect
+                AllowUserToDeleteRows = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
+                RowHeadersVisible = false,
+
+                BackgroundColor = Color.FromArgb(255, 250, 242),
+                BorderStyle = BorderStyle.None,
+                GridColor = Color.FromArgb(225, 215, 200),
+                RowTemplate = { Height = 38 },
+
+                EnableHeadersVisualStyles = false,
+                ColumnHeadersHeight = 42
             };
+
+            dgv.ColumnHeadersDefaultCellStyle.BackColor =
+                Color.FromArgb(78, 52, 46);
+
+            dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+
+            dgv.ColumnHeadersDefaultCellStyle.Font =
+                new Font("Segoe UI", 10F, FontStyle.Bold);
+
+            dgv.DefaultCellStyle.BackColor = Color.White;
+            dgv.DefaultCellStyle.ForeColor = Color.FromArgb(65, 45, 35);
+            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10F);
+
+            dgv.DefaultCellStyle.SelectionBackColor =
+                Color.FromArgb(215, 190, 160);
+
+            dgv.DefaultCellStyle.SelectionForeColor =
+                Color.FromArgb(55, 35, 25);
+
+            dgv.AlternatingRowsDefaultCellStyle.BackColor =
+                Color.FromArgb(248, 242, 233);
+
+            return dgv;
         }
 
         private void ThongKe()

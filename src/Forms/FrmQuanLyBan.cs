@@ -10,6 +10,7 @@ namespace QuanLyQuanAn.Forms
     public class FrmQuanLyBan : Form
     {
         private readonly DataGridView dgvBan = new DataGridView();
+        private readonly FlowLayoutPanel pnlSoDo = new FlowLayoutPanel();
         private readonly TextBox txtTenBan = new TextBox();
         private readonly TextBox txtKhuVuc = new TextBox();
         private readonly NumericUpDown numSucChua = new NumericUpDown();
@@ -32,7 +33,7 @@ namespace QuanLyQuanAn.Forms
             Size = new Size(1050, 680);
             MinimumSize = new Size(900, 580);
             Font = new Font("Segoe UI", 10F);
-            BackColor = Color.WhiteSmoke;
+            BackColor = Color.FromArgb(245, 239, 230);
 
             Label lblTieuDe = new Label();
             lblTieuDe.Text = "QUẢN LÝ SƠ ĐỒ BÀN CAFE";
@@ -46,7 +47,7 @@ namespace QuanLyQuanAn.Forms
             Panel pnlNhap = new Panel();
             pnlNhap.Dock = DockStyle.Top;
             pnlNhap.Height = 185;
-            pnlNhap.BackColor = Color.WhiteSmoke;
+            pnlNhap.BackColor = Color.FromArgb(245, 239, 230);
 
             ThemNhan(pnlNhap, "Tên bàn:", 25, 20);
             txtTenBan.SetBounds(120, 17, 230, 30);
@@ -92,21 +93,112 @@ namespace QuanLyQuanAn.Forms
             dgvBan.AllowUserToAddRows = false;
             dgvBan.AllowUserToDeleteRows = false;
             dgvBan.MultiSelect = false;
+
             dgvBan.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvBan.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvBan.RowHeadersVisible = false;
-            dgvBan.BackgroundColor = Color.White;
-            dgvBan.RowTemplate.Height = 32;
-            dgvBan.EnableHeadersVisualStyles = false;
-            dgvBan.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(78, 52, 46);
-            dgvBan.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-            dgvBan.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 
+            dgvBan.BackgroundColor = Color.FromArgb(255, 250, 242);
+            dgvBan.BorderStyle = BorderStyle.None;
+            dgvBan.GridColor = Color.FromArgb(225, 215, 200);
+            dgvBan.RowTemplate.Height = 38;
+
+            dgvBan.EnableHeadersVisualStyles = false;
+            dgvBan.ColumnHeadersHeight = 42;
+
+            dgvBan.ColumnHeadersDefaultCellStyle.BackColor =  Color.FromArgb(78, 52, 46);
+            dgvBan.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvBan.ColumnHeadersDefaultCellStyle.Font =  new Font("Segoe UI", 10F, FontStyle.Bold);
+
+            dgvBan.DefaultCellStyle.BackColor = Color.White;
+            dgvBan.DefaultCellStyle.ForeColor = Color.FromArgb(65, 45, 35);
+            dgvBan.DefaultCellStyle.Font = new Font("Segoe UI", 10F);
+
+            dgvBan.DefaultCellStyle.SelectionBackColor =  Color.FromArgb(215, 190, 160);
+            dgvBan.DefaultCellStyle.SelectionForeColor = Color.FromArgb(55, 35, 25);
+
+            dgvBan.AlternatingRowsDefaultCellStyle.BackColor =  Color.FromArgb(248, 242, 233);
+            btnThem.BackColor = Color.FromArgb(76, 140, 90);
+            btnSua.BackColor = Color.FromArgb(65, 105, 140);
+            btnNgung.BackColor = Color.FromArgb(150, 105, 65);
+            btnTai.BackColor = Color.FromArgb(78, 52, 46);
+            btnMoi.BackColor = Color.FromArgb(120, 110, 95);
+            btnXoa.BackColor = Color.FromArgb(180, 65, 60);
+
+            KhoiTaoSoDoBan();
             Controls.Add(dgvBan);
+            Controls.Add(pnlSoDo);
             Controls.Add(pnlNhap);
             Controls.Add(lblTieuDe);
         }
+        private void KhoiTaoSoDoBan()
+        {
+            pnlSoDo.Dock = DockStyle.Top;
+            pnlSoDo.Height = 180;
+            pnlSoDo.Padding = new Padding(15);
+            pnlSoDo.AutoScroll = true;
+            pnlSoDo.WrapContents = true;
+            pnlSoDo.BackColor = Color.FromArgb(245, 239, 230);
+        }
+        private void VeSoDoBan(DataTable table)
+        {
+            pnlSoDo.Controls.Clear();
 
+            foreach (DataRow row in table.Rows)
+            {
+                string tenBan = row["TenBan"].ToString();
+                string trangThai = row["TrangThai"].ToString();
+
+                Color mau;
+
+                if (trangThai == "Trống")
+                    mau = Color.FromArgb(65, 150, 85);
+                else if (trangThai == "Có khách")
+                    mau = Color.FromArgb(200, 65, 55);
+                else
+                    mau = Color.Gray;
+
+                Panel ban = new Panel();
+                ban.Size = new Size(120, 120);
+                ban.Margin = new Padding(12);
+                ban.BackColor = Color.White;
+                ban.BorderStyle = BorderStyle.FixedSingle;
+
+                ban.Paint += (s, e) =>
+                {
+                    Graphics g = e.Graphics;
+                    g.SmoothingMode =
+                        System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+                    using (SolidBrush brush = new SolidBrush(mau))
+                    {
+                        // Ghế
+                        g.FillEllipse(brush, 42, 5, 30, 13);
+                        g.FillEllipse(brush, 42, 55, 30, 13);
+                        g.FillEllipse(brush, 15, 25, 13, 25);
+                        g.FillEllipse(brush, 87, 25, 13, 25);
+
+                        // Mặt bàn
+                        g.FillRectangle(brush, 30, 20, 55, 35);
+                    }
+
+                    using (Font f = new Font("Segoe UI", 9, FontStyle.Bold))
+                    using (SolidBrush textBrush = new SolidBrush(mau))
+                    using (StringFormat sf = new StringFormat())
+                    {
+                        sf.Alignment = StringAlignment.Center;
+
+                        g.DrawString(tenBan, f, textBrush,
+                            new RectangleF(0, 75, 120, 20), sf);
+
+                        g.DrawString(trangThai, f, textBrush,
+                            new RectangleF(0, 95, 120, 20), sf);
+                    }
+                };
+
+                pnlSoDo.Controls.Add(ban);
+            }
+        }
         private void ThemNhan(Control parent, string noiDung, int x, int y)
         {
             Label lbl = new Label();
@@ -148,6 +240,7 @@ namespace QuanLyQuanAn.Forms
                         DataTable table = new DataTable();
                         adapter.Fill(table);
                         dgvBan.DataSource = table;
+                        VeSoDoBan(table);
                     }
                 }
 

@@ -52,6 +52,18 @@ namespace QuanLyQuanAn.Forms
             Size = new Size(1000, 650);
             StartPosition = FormStartPosition.CenterScreen;
             Font = new Font("Segoe UI", 10);
+            BackColor = Color.FromArgb(245, 239, 230);
+
+            Label lblTieuDe = new Label
+            {
+                Text = "QUẢN LÝ NHÂN VIÊN",
+                Dock = DockStyle.Top,
+                Height = 55,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font("Segoe UI", 17F, FontStyle.Bold),
+                ForeColor = Color.White,
+                BackColor = Color.FromArgb(78, 52, 46)
+            };
 
             cboChucVu.Items.AddRange(new object[]
             {
@@ -67,19 +79,19 @@ namespace QuanLyQuanAn.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 230,
-                BackColor = Color.WhiteSmoke
+                BackColor = Color.FromArgb(245, 239, 230)
             };
 
             AddLabel(panel, "Họ tên:", 20, 20);
             txtHoTen.SetBounds(110, 17, 220, 28);
 
-            AddLabel(panel, "Số điện thoại:", 370, 20);
+            AddLabel(panel, "Số điện thoại:", 350, 20);
             txtSDT.SetBounds(480, 17, 200, 28);
 
             AddLabel(panel, "Chức vụ:", 20, 65);
             cboChucVu.SetBounds(110, 62, 220, 28);
 
-            AddLabel(panel, "Lương cơ bản:", 370, 65);
+            AddLabel(panel, "Lương cơ bản:", 350, 65);
             numLuong.SetBounds(480, 62, 200, 28);
 
             AddLabel(panel, "Tài khoản:", 20, 110);
@@ -96,15 +108,44 @@ namespace QuanLyQuanAn.Forms
             var btnTai = TaoNut("Tải lại", 380, 185);
             var btnMoi = TaoNut("Làm mới", 500, 185);
 
+            btnThem.BackColor = Color.FromArgb(76, 140, 90);
+            btnSua.BackColor = Color.FromArgb(65, 105, 140);
+            btnXoa.BackColor = Color.FromArgb(180, 65, 60);
+            btnTai.BackColor = Color.FromArgb(78, 52, 46);
+            btnMoi.BackColor = Color.FromArgb(120, 110, 95);
+
             panel.Controls.AddRange(new Control[]
             {
                 txtHoTen, txtSDT, cboChucVu, numLuong,
                 txtTaiKhoan, txtMatKhau, chkHoatDong,
                 btnThem, btnSua, btnXoa, btnTai, btnMoi
             });
+            dgv.BackgroundColor = Color.FromArgb(255, 250, 242);
+            dgv.BorderStyle = BorderStyle.None;
+            dgv.GridColor = Color.FromArgb(225, 215, 200);
+            dgv.RowTemplate.Height = 38;
+            dgv.RowHeadersVisible = false;
+
+            dgv.EnableHeadersVisualStyles = false;
+            dgv.ColumnHeadersHeight = 42;
+
+            dgv.ColumnHeadersDefaultCellStyle.BackColor =
+                Color.FromArgb(78, 52, 46);
+
+            dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgv.ColumnHeadersDefaultCellStyle.Font =
+                new Font("Segoe UI", 10F, FontStyle.Bold);
+
+            dgv.DefaultCellStyle.BackColor = Color.White;
+            dgv.DefaultCellStyle.ForeColor = Color.FromArgb(65, 45, 35);
+            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10F);
+            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(215, 190, 160);
+            dgv.DefaultCellStyle.SelectionForeColor = Color.FromArgb(55, 35, 25);
+            dgv.AlternatingRowsDefaultCellStyle.BackColor =  Color.FromArgb(248, 242, 233);
 
             Controls.Add(dgv);
             Controls.Add(panel);
+            Controls.Add(lblTieuDe);
 
             Load += (_, _) => TaiDanhSach();
 
@@ -133,10 +174,12 @@ namespace QuanLyQuanAn.Forms
             {
                 Text = text,
                 Location = new Point(x, y),
-                Size = new Size(105, 32),
-                BackColor = Color.DarkSlateBlue,
+                Size = new Size(105, 36),
+                BackColor = Color.FromArgb(78, 52, 46),
                 ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand
             };
         }
 

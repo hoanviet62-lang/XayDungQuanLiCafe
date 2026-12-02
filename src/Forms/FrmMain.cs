@@ -13,7 +13,10 @@ namespace QuanLyQuanAn.Forms
             Size = new Size(1040, 520);
             StartPosition = FormStartPosition.CenterScreen;
             Font = new Font("Segoe UI", 10F);
-            BackColor = Color.WhiteSmoke;
+            BackColor = Color.FromArgb(245, 239, 230);
+
+            BackgroundImage = global::hoccsharp.Properties.Resources.CafeBackground;
+            BackgroundImageLayout = ImageLayout.Stretch;
 
             // Thanh tiêu đề phía trên (tự căn chỉnh khoảng cách, không bao giờ bị đè chữ)
             var pnlHeader = new Panel
@@ -101,7 +104,7 @@ namespace QuanLyQuanAn.Forms
             var btnP3_3 = TaoNut("3. Báo cáo Thống kê Doanh thu", 175, Color.DarkSlateBlue);
 
             // TODO (TV03): Thay MessageBox bằng lệnh mở Form của TV03 (VD: new FrmThongKe().ShowDialog();)
-          btnP3_1.Click += (_, _) => new FrmQuanLyBan().ShowDialog();
+            btnP3_1.Click += (_, _) => new FrmQuanLyBan().ShowDialog();
             btnP3_2.Click += (_, _) => new FrmQuanLyNhanVien().ShowDialog();
             btnP3_3.Click += (_, _) => new FrmThongKe().ShowDialog();
             grpPhan3.Controls.AddRange(new Control[] { btnP3_1, btnP3_2, btnP3_3 });
@@ -116,14 +119,16 @@ namespace QuanLyQuanAn.Forms
                 Text = title,
                 Location = new Point(x, 90),
                 Size = new Size(310, 350),
-                BackColor = Color.White,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
+                BackColor = Color.Transparent,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Padding = new Padding(12)
             };
         }
 
         private static Button TaoNut(string text, int y, Color bgColor)
         {
-            return new Button
+            var btn = new Button
             {
                 Text = text,
                 Location = new Point(20, y),
@@ -132,8 +137,16 @@ namespace QuanLyQuanAn.Forms
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                TextAlign = ContentAlignment.MiddleCenter,
+                UseVisualStyleBackColor = false
             };
+
+            btn.FlatAppearance.BorderSize = 0;
+            btn.FlatAppearance.MouseOverBackColor =
+                ControlPaint.Light(bgColor, 0.15f);
+
+            return btn;
         }
     }
 }
