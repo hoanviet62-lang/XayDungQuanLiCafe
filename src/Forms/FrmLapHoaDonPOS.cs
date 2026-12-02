@@ -13,129 +13,265 @@ namespace QuanLyQuanAn.Forms
         private readonly BanHangBUS _bus = new();
         private readonly MenuInventoryBUS _menuBus = new();
         private readonly List<ChiTietHoaDonDTO> _gioHang = new();
-        private List<MonAnDTO> _danhSachMon = new();
 
-        private NumericUpDown numSoLuong = null!;
+        private List<MonAnDTO> _danhSachMon = new();
+        private string _danhMucDangChon = "Tất cả";
+
+        private TextBox txtTimKiem = null!;
         private TextBox txtMaBan = null!;
         private TextBox txtMaKhachHang = null!;
-        private DataGridView dgvMenu = null!;
+        private NumericUpDown numSoLuong = null!;
+        private FlowLayoutPanel pnlDanhMuc = null!;
+        private FlowLayoutPanel pnlTheMon = null!;
         private DataGridView dgvGioHang = null!;
         private Label lblTongTien = null!;
-        private Button btnThemMon = null!;
-        private Button btnXoaMon = null!;
+        private Button btnXoaDong = null!;
         private Button btnLapHoaDon = null!;
 
         public FrmLapHoaDonPOS()
         {
             Text = "Lập Hóa Đơn / Order (POS)";
-            Size = new Size(1020, 600);
+            Size = new Size(1240, 720);
             StartPosition = FormStartPosition.CenterScreen;
+            Font = new Font("Segoe UI", 9.5F);
+            BackColor = Color.FromArgb(244, 246, 248);
+
             KhoiTaoGiaoDien();
-            TaiDanhSachMon();
+            TaiDuLieuBanDau();
         }
 
         private void KhoiTaoGiaoDien()
         {
-            var lblMaBan = new Label { Text = "Mã bàn:", Location = new Point(20, 20), AutoSize = true };
-            txtMaBan = new TextBox { Location = new Point(85, 17), Width = 80, Text = "1" };
+            var pnlTop = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 56,
+                BackColor = Color.FromArgb(44, 48, 56),
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                Padding = new Padding(14, 12, 14, 10)
+            };
 
-            var lblMaKh = new Label { Text = "Mã KH (tùy chọn):", Location = new Point(190, 20), AutoSize = true };
-            txtMaKhachHang = new TextBox { Location = new Point(315, 17), Width = 120 };
+            var lblMaBan = new Label
+            {
+                Text = "Mã bàn:",
+                ForeColor = Color.White,
+                AutoSize = true,
+                Margin = new Padding(0, 4, 6, 0)
+            };
+            txtMaBan = new TextBox
+            {
+                Width = 60,
+                Text = "1",
+                Margin = new Padding(0, 0, 18, 0)
+            };
 
-            var lblSl = new Label { Text = "Số lượng:", Location = new Point(460, 20), AutoSize = true };
+            var lblMaKh = new Label
+            {
+                Text = "Mã KH (tùy chọn):",
+                ForeColor = Color.White,
+                AutoSize = true,
+                Margin = new Padding(0, 4, 6, 0)
+            };
+            txtMaKhachHang = new TextBox
+            {
+                Width = 95,
+                Margin = new Padding(0, 0, 18, 0)
+            };
+
+            var lblSl = new Label
+            {
+                Text = "Số lượng:",
+                ForeColor = Color.White,
+                AutoSize = true,
+                Margin = new Padding(0, 4, 6, 0)
+            };
             numSoLuong = new NumericUpDown
             {
-                Location = new Point(525, 17),
-                Size = new Size(75, 25),
+                Size = new Size(78, 25),
                 Minimum = 1,
                 Maximum = 999,
                 Value = 1,
-                TextAlign = HorizontalAlignment.Right
+                TextAlign = HorizontalAlignment.Right,
+                Margin = new Padding(0, 0, 18, 0)
             };
 
-            btnThemMon = new Button { Text = "Thêm món", Location = new Point(620, 15), Size = new Size(110, 30) };
-            btnThemMon.Click += BtnThemMon_Click;
-
-            btnXoaMon = new Button { Text = "Xóa dòng", Location = new Point(740, 15), Size = new Size(110, 30) };
-            btnXoaMon.Click += BtnXoaMon_Click;
-
-            var lblMenu = new Label
+            var lblTim = new Label
             {
-                Text = "Danh sách thực đơn (chọn món hoặc bấm đúp để thêm)",
-                Location = new Point(20, 56),
+                Text = "Tìm món:",
+                ForeColor = Color.White,
                 AutoSize = true,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+                Margin = new Padding(0, 4, 6, 0)
+            };
+            txtTimKiem = new TextBox
+            {
+                Width = 220,
+                Margin = new Padding(0, 0, 0, 0)
+            };
+            txtTimKiem.TextChanged += (_, _) => HienThiTheMon();
+
+            pnlTop.Controls.AddRange(new Control[]
+            {
+                lblMaBan, txtMaBan, lblMaKh, txtMaKhachHang,
+                lblSl, numSoLuong, lblTim, txtTimKiem
+            });
+
+            var pnlDanhMucWrap = new Panel
+            {
+                Dock = DockStyle.Left,
+                Width = 190,
+                BackColor = Color.White,
+                Padding = new Padding(10)
             };
 
-            dgvMenu = new DataGridView
+            var lblDm = new Label
             {
-                Location = new Point(20, 80),
-                Size = new Size(460, 390),
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                BackgroundColor = Color.White
+                Text = "DANH MỤC",
+                Dock = DockStyle.Top,
+                Height = 28,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(60, 64, 72)
             };
-            dgvMenu.CellDoubleClick += (_, _) => ThemMonDangChon();
 
-            var lblHoaDon = new Label
+            pnlDanhMuc = new FlowLayoutPanel
             {
-                Text = "Chi tiết hóa đơn hiện tại",
-                Location = new Point(500, 56),
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoScroll = true,
+                BackColor = Color.White
+            };
+
+            pnlDanhMucWrap.Controls.Add(pnlDanhMuc);
+            pnlDanhMucWrap.Controls.Add(lblDm);
+
+            var pnlGioHangWrap = new Panel
+            {
+                Dock = DockStyle.Right,
+                Width = 410,
+                BackColor = Color.White,
+                Padding = new Padding(12)
+            };
+
+            var pnlGioHangHeader = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 36
+            };
+
+            var lblGioHang = new Label
+            {
+                Text = "HÓA ĐƠN HIỆN TẠI",
+                Location = new Point(0, 8),
                 AutoSize = true,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(60, 64, 72)
             };
 
-            dgvGioHang = new DataGridView
+            btnXoaDong = new Button
             {
-                Location = new Point(500, 80),
-                Size = new Size(485, 390),
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                BackgroundColor = Color.White
+                Text = "Xóa dòng",
+                Location = new Point(285, 3),
+                Size = new Size(100, 28),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(235, 238, 242),
+                Cursor = Cursors.Hand
+            };
+            btnXoaDong.Click += BtnXoaDong_Click;
+
+            pnlGioHangHeader.Controls.Add(lblGioHang);
+            pnlGioHangHeader.Controls.Add(btnXoaDong);
+
+            var pnlGioHangBottom = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 95,
+                Padding = new Padding(0, 10, 0, 0)
             };
 
             lblTongTien = new Label
             {
                 Text = "Tổng tiền: 0 VNĐ",
-                Location = new Point(20, 495),
+                Location = new Point(0, 6),
                 AutoSize = true,
-                Font = new Font("Segoe UI", 12, FontStyle.Bold)
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(30, 35, 42)
             };
 
             btnLapHoaDon = new Button
             {
                 Text = "Lập Hóa Đơn",
-                Location = new Point(825, 490),
-                Size = new Size(160, 40)
+                Dock = DockStyle.Bottom,
+                Height = 44,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(24, 144, 92),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand
             };
+            btnLapHoaDon.FlatAppearance.BorderSize = 0;
             btnLapHoaDon.Click += BtnLapHoaDon_Click;
 
-            Controls.AddRange(new Control[]
+            pnlGioHangBottom.Controls.Add(lblTongTien);
+            pnlGioHangBottom.Controls.Add(btnLapHoaDon);
+
+            dgvGioHang = new DataGridView
             {
-                lblMaBan, txtMaBan, lblMaKh, txtMaKhachHang,
-                lblSl, numSoLuong, btnThemMon, btnXoaMon,
-                lblMenu, dgvMenu, lblHoaDon, dgvGioHang,
-                lblTongTien, btnLapHoaDon
-            });
+                Dock = DockStyle.Fill,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                BackgroundColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                RowHeadersVisible = false
+            };
+
+            pnlGioHangWrap.Controls.Add(dgvGioHang);
+            pnlGioHangWrap.Controls.Add(pnlGioHangBottom);
+            pnlGioHangWrap.Controls.Add(pnlGioHangHeader);
+
+            var pnlMonWrap = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(12)
+            };
+
+            var lblMon = new Label
+            {
+                Text = "DANH SÁCH MÓN (BẤM ĐỂ THÊM VÀO HÓA ĐƠN)",
+                Dock = DockStyle.Top,
+                Height = 28,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(60, 64, 72)
+            };
+
+            pnlTheMon = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                AutoScroll = true,
+                BackColor = Color.Transparent
+            };
+
+            pnlMonWrap.Controls.Add(pnlTheMon);
+            pnlMonWrap.Controls.Add(lblMon);
+
+            Controls.Add(pnlMonWrap);
+            Controls.Add(pnlDanhMucWrap);
+            Controls.Add(pnlGioHangWrap);
+            Controls.Add(pnlTop);
         }
 
-        private void TaiDanhSachMon()
+        private void TaiDuLieuBanDau()
         {
             try
             {
                 _danhSachMon = _menuBus.LayDanhSachMonAn();
-                dgvMenu.DataSource = _danhSachMon.Select(m => new
-                {
-                    m.MaMon,
-                    m.TenMon,
-                    m.DonGia
-                }).ToList();
+                TaiNutDanhMuc();
+                HienThiTheMon();
             }
             catch (Exception ex)
             {
@@ -143,24 +279,94 @@ namespace QuanLyQuanAn.Forms
             }
         }
 
-        private MonAnDTO? LayMonDangChon()
+        private void TaiNutDanhMuc()
         {
-            if (dgvMenu.CurrentRow == null || dgvMenu.CurrentRow.Index < 0)
-                return null;
+            pnlDanhMuc.Controls.Clear();
 
-            int idx = dgvMenu.CurrentRow.Index;
-            return idx < _danhSachMon.Count ? _danhSachMon[idx] : null;
+            var danhMucs = new List<string> { "Tất cả" };
+            var nhomTuDb = _danhSachMon
+                .Select(m => m.GetType().GetProperty("TenDanhMuc")?.GetValue(m)?.ToString()
+                          ?? m.GetType().GetProperty("DanhMuc")?.GetValue(m)?.ToString()
+                          ?? string.Empty)
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Distinct()
+                .OrderBy(s => s);
+
+            danhMucs.AddRange(nhomTuDb);
+
+            foreach (var dm in danhMucs)
+            {
+                bool dangChon = string.Equals(dm, _danhMucDangChon, StringComparison.OrdinalIgnoreCase);
+                var btn = new Button
+                {
+                    Text = dm,
+                    Width = 162,
+                    Height = 38,
+                    Margin = new Padding(0, 0, 0, 6),
+                    FlatStyle = FlatStyle.Flat,
+                    TextAlign = ContentAlignment.MiddleLeft,
+                    BackColor = dangChon ? Color.FromArgb(46, 110, 166) : Color.FromArgb(245, 247, 250),
+                    ForeColor = dangChon ? Color.White : Color.FromArgb(35, 38, 44),
+                    Cursor = Cursors.Hand
+                };
+                btn.FlatAppearance.BorderColor = Color.FromArgb(215, 220, 226);
+                string tenDanhMuc = dm;
+                btn.Click += (_, _) =>
+                {
+                    _danhMucDangChon = tenDanhMuc;
+                    TaiNutDanhMuc();
+                    HienThiTheMon();
+                };
+                pnlDanhMuc.Controls.Add(btn);
+            }
         }
 
-        private void ThemMonDangChon()
+        private void HienThiTheMon()
         {
-            var mon = LayMonDangChon();
-            if (mon == null)
+            pnlTheMon.SuspendLayout();
+            pnlTheMon.Controls.Clear();
+
+            string tuKhoa = txtTimKiem.Text.Trim().ToLowerInvariant();
+
+            var locMon = _danhSachMon.Where(m =>
             {
-                MessageBox.Show("Vui lòng chọn một món trong danh sách thực đơn.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
+                string dm = m.GetType().GetProperty("TenDanhMuc")?.GetValue(m)?.ToString()
+                         ?? m.GetType().GetProperty("DanhMuc")?.GetValue(m)?.ToString()
+                         ?? string.Empty;
+
+                bool hopDanhMuc = _danhMucDangChon == "Tất cả"
+                               || string.Equals(dm, _danhMucDangChon, StringComparison.OrdinalIgnoreCase);
+
+                bool hopTimKiem = string.IsNullOrEmpty(tuKhoa)
+                               || (m.TenMon?.ToLowerInvariant().Contains(tuKhoa) ?? false);
+
+                return hopDanhMuc && hopTimKiem;
+            });
+
+            foreach (var mon in locMon)
+            {
+                var card = new Button
+                {
+                    Text = $"{mon.TenMon}\n{mon.DonGia:N0} VNĐ",
+                    Size = new Size(158, 86),
+                    Margin = new Padding(0, 0, 10, 10),
+                    FlatStyle = FlatStyle.Flat,
+                    BackColor = Color.White,
+                    ForeColor = Color.FromArgb(30, 35, 42),
+                    Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                    Cursor = Cursors.Hand,
+                    Tag = mon
+                };
+                card.FlatAppearance.BorderColor = Color.FromArgb(208, 214, 222);
+                card.Click += (_, _) => ThemMonVaoHoaDon(mon);
+                pnlTheMon.Controls.Add(card);
             }
 
+            pnlTheMon.ResumeLayout();
+        }
+
+        private void ThemMonVaoHoaDon(MonAnDTO mon)
+        {
             int soLuong = (int)numSoLuong.Value;
             var tonTai = _gioHang.FirstOrDefault(x => x.MaMon == mon.MaMon);
             if (tonTai != null)
@@ -179,15 +385,10 @@ namespace QuanLyQuanAn.Forms
             }
 
             numSoLuong.Value = 1;
-            CapNhatBangVaTongTien();
+            CapNhatGioHang();
         }
 
-        private void BtnThemMon_Click(object? sender, EventArgs e)
-        {
-            ThemMonDangChon();
-        }
-
-        private void BtnXoaMon_Click(object? sender, EventArgs e)
+        private void BtnXoaDong_Click(object? sender, EventArgs e)
         {
             if (dgvGioHang.CurrentRow == null || dgvGioHang.CurrentRow.Index < 0)
                 return;
@@ -196,16 +397,15 @@ namespace QuanLyQuanAn.Forms
             if (idx < _gioHang.Count)
             {
                 _gioHang.RemoveAt(idx);
-                CapNhatBangVaTongTien();
+                CapNhatGioHang();
             }
         }
 
-        private void CapNhatBangVaTongTien()
+        private void CapNhatGioHang()
         {
             dgvGioHang.DataSource = null;
             dgvGioHang.DataSource = _gioHang.Select(x => new
             {
-                x.MaMon,
                 x.TenMon,
                 x.SoLuong,
                 x.DonGiaBan,
@@ -220,7 +420,7 @@ namespace QuanLyQuanAn.Forms
         {
             if (_gioHang.Count == 0)
             {
-                MessageBox.Show("Vui lòng thêm ít nhất một món vào hóa đơn.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Vui lòng chọn ít nhất một món vào hóa đơn.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -244,7 +444,7 @@ namespace QuanLyQuanAn.Forms
                 int maHdMoi = _bus.LapHoaDon(hd, _gioHang);
                 MessageBox.Show($"Lập hóa đơn thành công! Mã hóa đơn: {maHdMoi}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 _gioHang.Clear();
-                CapNhatBangVaTongTien();
+                CapNhatGioHang();
             }
             catch (Exception ex)
             {
