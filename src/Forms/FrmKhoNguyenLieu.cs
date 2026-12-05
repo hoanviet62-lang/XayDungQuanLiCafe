@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
 using System.Windows.Forms;
 using QuanLyQuanAn.BUS;
 using QuanLyQuanAn.DTO;
@@ -11,136 +10,73 @@ namespace QuanLyQuanAn.Forms
     public class FrmKhoNguyenLieu : Form
     {
         private readonly MenuInventoryBUS _bus = new();
-        private readonly List<ChiTietNhapKhoDTO> _gioNhap = new();
-
-        private DataGridView dgvKho = new() { Dock = DockStyle.Fill, ReadOnly = true, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, SelectionMode = DataGridViewSelectionMode.FullRowSelect };
-        private CheckBox chkSapHet = new() { Text = "Chỉ hiện nguyên liệu sắp hết (Tồn <= Mức cảnh báo)", AutoSize = true, ForeColor = Color.Firebrick, Font = new Font("Segoe UI", 10F, FontStyle.Bold) };
-
-        private ComboBox cboNguyenLieu = new() { DropDownStyle = ComboBoxStyle.DropDownList };
-        private NumericUpDown numSoLuong = new() { DecimalPlaces = 1, Maximum = 10000, Minimum = 0, Value = 5 };
-        private NumericUpDown numDonGia = new() { Maximum = 100000000, Increment = 10000, Value = 100000, ThousandsSeparator = true };
-        private TextBox txtNhaCungCap = new() { Text = "Công ty Thực phẩm Sạch Hà Nội" };
-        private TextBox txtGhiChu = new();
-        private Label lblTongTien = new() { Text = "Tổng tiền nhập: 0 VNĐ", AutoSize = true, Font = new Font("Segoe UI", 11F, FontStyle.Bold), ForeColor = Color.DarkBlue };
-        private DataGridView dgvChiTietNhap = new() { Dock = DockStyle.Fill, ReadOnly = true, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill };
-        private DataGridView dgvLichSu = new() { Dock = DockStyle.Fill, ReadOnly = true, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill };
+        private TextBox txtMa = new() { ReadOnly = true, BackColor = Color.WhiteSmoke }, txtTen = new(), txtNCC = new() { Text = "NCC Nguyên liệu Cafe" };
+        private ComboBox cboDV = new() { Items = { "Kg", "Gram", "Lít", "Hộp", "Gói" }, SelectedIndex = 0 };
+        private NumericUpDown numSL = new() { Minimum = 1, Maximum = 100000, DecimalPlaces = 1, Value = 5 }, numGia = new() { Maximum = 50000000, Increment = 5000, ThousandsSeparator = true, Value = 50000 };
+        private DataGridView dgv = new() { Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, RowHeadersVisible = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, SelectionMode = DataGridViewSelectionMode.FullRowSelect, BackgroundColor = Color.White, BorderStyle = BorderStyle.None };
+        private readonly Color _brown = Color.FromArgb(78, 52, 46);
 
         public FrmKhoNguyenLieu()
         {
-            Text = "Form 3 (TV02): Quản lý Kho Nguyên liệu & Nhập kho (SqlTransaction)";
-            Size = new Size(1020, 640);
-            StartPosition = FormStartPosition.CenterScreen;
-            Font = new Font("Segoe UI", 10F);
-
-            var tabs = new TabControl { Dock = DockStyle.Fill };
-
-            // --- TAB 1: TỒN KHO & CẢNH BÁO ---
-            var tabTon = new TabPage("1. Tồn kho & Cảnh báo sắp hết");
-            var pnlTonTop = new Panel { Dock = DockStyle.Top, Height = 50, Padding = new Padding(12) };
-            chkSapHet.Location = new Point(15, 14);
-            var btnRefresh = new Button { Text = "Tải lại kho", Location = new Point(450, 10), Size = new Size(110, 30) };
-            pnlTonTop.Controls.AddRange(new Control[] { chkSapHet, btnRefresh });
-            tabTon.Controls.Add(dgvKho);
-            tabTon.Controls.Add(pnlTonTop);
-
-            // --- TAB 2: LẬP PHIẾU NHẬP KHO (TRANSACTION) ---
-            var tabNhap = new TabPage("2. Lập Phiếu Nhập Kho (SqlTransaction)");
-            var pnlNhapTop = new Panel { Dock = DockStyle.Top, Height = 165, Padding = new Padding(12) };
-            pnlNhapTop.Controls.AddRange(new Control[]
-            {
-                new Label { Text = "Nhà cung cấp:", Location = new Point(15, 16), AutoSize = true }, txtNhaCungCap,
-                new Label { Text = "Ghi chú:", Location = new Point(470, 16), AutoSize = true }, txtGhiChu,
-                new Label { Text = "Nguyên liệu:", Location = new Point(15, 58), AutoSize = true }, cboNguyenLieu,
-                new Label { Text = "SL nhập:", Location = new Point(360, 58), AutoSize = true }, numSoLuong,
-                new Label { Text = "Đơn giá nhập:", Location = new Point(520, 58), AutoSize = true }, numDonGia,
-                lblTongTien
-            });
-
-            txtNhaCungCap.SetBounds(125, 13, 320, 27);
-            txtGhiChu.SetBounds(540, 13, 430, 27);
-            cboNguyenLieu.SetBounds(125, 55, 220, 27);
-            numSoLuong.SetBounds(425, 55, 80, 27);
-            numDonGia.SetBounds(620, 55, 140, 27);
-
-            var btnThemDong = new Button { Text = "+ Thêm vào phiếu", BackColor = Color.SteelBlue, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            var btnLuuPhieu = new Button { Text = "Lưu Phiếu Nhập (Transaction)", BackColor = Color.SeaGreen, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnThemDong.SetBounds(775, 53, 195, 32);
-            lblTongTien.Location = new Point(15, 110);
-            btnLuuPhieu.SetBounds(740, 102, 230, 38);
-
-            pnlNhapTop.Controls.AddRange(new Control[] { btnThemDong, btnLuuPhieu });
-            tabNhap.Controls.Add(dgvChiTietNhap);
-            tabNhap.Controls.Add(pnlNhapTop);
-
-            // --- TAB 3: LỊCH SỬ PHIẾU NHẬP ---
-            var tabLichSu = new TabPage("3. Lịch sử Phiếu Nhập Kho");
-            tabLichSu.Controls.Add(dgvLichSu);
-
-            tabs.TabPages.AddRange(new[] { tabTon, tabNhap, tabLichSu });
-            Controls.Add(tabs);
-
-            Load += (_, _) => LoadAll();
-            chkSapHet.CheckedChanged += (_, _) => LoadKho();
-            btnRefresh.Click += (_, _) => LoadKho();
-
-            dgvKho.RowPrePaint += (_, e) =>
-            {
-                if (e.RowIndex >= 0 && dgvKho.Rows[e.RowIndex].DataBoundItem is NguyenLieuDTO nl && nl.SoLuongTon <= nl.MucCanhBao)
-                    dgvKho.Rows[e.RowIndex].DefaultCellStyle.BackColor = Color.MistyRose;
-            };
-
-            btnThemDong.Click += (_, _) =>
-            {
-                if (cboNguyenLieu.SelectedItem is not NguyenLieuDTO nl) return;
-                _gioNhap.Add(new ChiTietNhapKhoDTO
-                {
-                    MaNL = nl.MaNL,
-                    TenNL = nl.TenNL,
-                    SoLuongNhap = (double)numSoLuong.Value,
-                    DonGiaNhap = numDonGia.Value
-                });
-                RefreshGioNhap();
-            };
-
-            btnLuuPhieu.Click += (_, _) =>
-            {
-                try
-                {
-                    _bus.NhapKho(new PhieuNhapKhoDTO
-                    {
-                        NhaCungCap = txtNhaCungCap.Text.Trim(),
-                        GhiChu = txtGhiChu.Text.Trim(),
-                        ChiTiet = new List<ChiTietNhapKhoDTO>(_gioNhap)
-                    });
-                    MessageBox.Show("Lưu phiếu nhập kho & cập nhật tồn kho thành công!", "Transaction Commit", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    _gioNhap.Clear();
-                    RefreshGioNhap();
-                    LoadAll();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Giao dịch đã Rollback!\nLỗi: {ex.Message}", "Transaction Rollback", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            };
+            Text = "QUẢN LÝ KHO & NHẬP NGUYÊN LIỆU"; Size = new Size(1000, 560); StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10F); BackColor = Color.WhiteSmoke;
+            BuildUI(); LoadData();
         }
 
-        private void LoadAll()
+        private void BuildUI()
         {
-            LoadKho();
-            cboNguyenLieu.DataSource = _bus.LayDanhSachNguyenLieu(false);
-            cboNguyenLieu.DisplayMember = "TenNL";
-            cboNguyenLieu.ValueMember = "MaNL";
-            dgvLichSu.DataSource = _bus.LayLichSuPhieuNhap();
+            var top = new Panel { Dock = DockStyle.Top, Height = 55, BackColor = _brown };
+            top.Controls.Add(new Label { Text = "KHO & NHẬP NGUYÊN LIỆU", ForeColor = Color.White, Font = new Font("Segoe UI", 13F, FontStyle.Bold), Location = new Point(15, 14), AutoSize = true });
+            var btnDM = Btn("← Danh mục", 650, 10, 150, 35, Color.Sienna); btnDM.Click += (_, _) => { using var f = new FrmDanhMucMon(); f.ShowDialog(); };
+            var btnMon = Btn("← Thực đơn", 810, 10, 150, 35, Color.FromArgb(46, 125, 50)); btnMon.Click += (_, _) => { using var f = new FrmQuanLyMonAn(); f.ShowDialog(); };
+            top.Controls.AddRange(new Control[] { btnDM, btnMon });
+
+            var left = new Panel { Dock = DockStyle.Left, Width = 330, BackColor = Color.White, Padding = new Padding(15) };
+            AddField(left, "Mã nguyên liệu:", txtMa, 15, 290);
+            AddField(left, "Tên nguyên liệu (*):", txtTen, 75, 180);
+            AddField(left, "Đơn vị:", cboDV, 75, 100, 205);
+
+            var bThemNL = Btn("Thêm NL mới", 15, 140, 140, 35, Color.RoyalBlue);
+            bThemNL.Click += (_, _) => Exec(() => _bus.ThemNguyenLieu(new NguyenLieuDTO { TenNL = txtTen.Text.Trim(), DonViTinh = cboDV.Text, SoLuongTon = 0 }), "Đã thêm NL!");
+
+            var bMoi = Btn("Làm mới", 165, 140, 140, 35, Color.Gray);
+            bMoi.Click += (_, _) => { txtMa.Clear(); txtTen.Clear(); };
+
+            AddField(left, "Số lượng nhập:", numSL, 200, 135);
+            AddField(left, "Đơn giá nhập:", numGia, 200, 145, 160);
+            AddField(left, "Nhà cung cấp:", txtNCC, 260, 290);
+
+            var bNhap = Btn("XÁC NHẬN NHẬP KHO (+ Tồn)", 15, 325, 290, 40, Color.Teal);
+            bNhap.Click += (_, _) => {
+                if (!int.TryParse(txtMa.Text, out int id)) { MessageBox.Show("Chọn 1 nguyên liệu ở bảng bên phải!"); return; }
+                var phieu = new PhieuNhapKhoDTO
+                {
+                    NhaCungCap = txtNCC.Text.Trim(),
+                    ChiTiet = new List<ChiTietNhapKhoDTO> { new() { MaNL = id, TenNL = txtTen.Text, SoLuongNhap = (double)numSL.Value, DonGiaNhap = numGia.Value } }
+                };
+                Exec(() => _bus.NhapKho(phieu), "Nhập kho thành công!");
+            };
+            left.Controls.AddRange(new Control[] { bThemNL, bMoi, bNhap });
+
+            var right = new Panel { Dock = DockStyle.Fill, Padding = new Padding(15) };
+            StyleGrid(dgv);
+            dgv.CellClick += (_, e) => {
+                if (e.RowIndex >= 0 && dgv.Rows[e.RowIndex].DataBoundItem is NguyenLieuDTO nl)
+                { txtMa.Text = nl.MaNL.ToString(); txtTen.Text = nl.TenNL; cboDV.Text = nl.DonViTinh; }
+            };
+
+            right.Controls.Add(dgv);
+            Controls.AddRange(new Control[] { right, left, top });
         }
 
-        private void LoadKho() => dgvKho.DataSource = _bus.LayDanhSachNguyenLieu(chkSapHet.Checked);
-
-        private void RefreshGioNhap()
+        private void LoadData()
         {
-            dgvChiTietNhap.DataSource = null;
-            dgvChiTietNhap.DataSource = _gioNhap.ToList();
-            decimal tong = _gioNhap.Sum(x => x.ThanhTien);
-            lblTongTien.Text = $"Tổng tiền nhập: {tong:N0} VNĐ";
+            dgv.DataSource = _bus.LayDanhSachNguyenLieu();
+            if (dgv.Columns.Contains("MucCanhBao")) dgv.Columns["MucCanhBao"].Visible = false;
         }
+
+        private void Exec(Action act, string msg) { try { act(); MessageBox.Show(msg); LoadData(); } catch (Exception ex) { MessageBox.Show(ex.Message, "Lỗi"); } }
+        private static void AddField(Panel p, string lbl, Control c, int y, int w, int x = 15) { p.Controls.Add(new Label { Text = lbl, Location = new Point(x, y), AutoSize = true }); c.Location = new Point(x, y + 22); c.Width = w; p.Controls.Add(c); }
+        private static Button Btn(string t, int x, int y, int w, int h, Color bg) => new() { Text = t, Location = new Point(x, y), Size = new Size(w, h), BackColor = bg, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Cursor = Cursors.Hand };
+        private void StyleGrid(DataGridView g) { g.EnableHeadersVisualStyles = false; g.ColumnHeadersDefaultCellStyle.BackColor = _brown; g.ColumnHeadersDefaultCellStyle.ForeColor = Color.White; g.ColumnHeadersHeight = 35; g.RowTemplate.Height = 32; }
     }
 }

@@ -9,151 +9,99 @@ namespace QuanLyQuanAn.Forms
     public class FrmQuanLyMonAn : Form
     {
         private readonly MenuInventoryBUS _bus = new();
-        private TextBox txtMa = new() { ReadOnly = true, BackColor = Color.WhiteSmoke };
-        private TextBox txtTen = new();
-        private ComboBox cboDanhMuc = new() { DropDownStyle = ComboBoxStyle.DropDownList };
-        private NumericUpDown numGia = new() { Maximum = 100000000, Increment = 5000, ThousandsSeparator = true };
-        private TextBox txtDVT = new();
-        private ComboBox cboTrangThai = new() { DropDownStyle = ComboBoxStyle.DropDownList };
-        private ComboBox cboLocDanhMuc = new() { DropDownStyle = ComboBoxStyle.DropDownList };
-        private TextBox txtTimKiem = new() { PlaceholderText = "Nhập tên món cần tìm..." };
-        private DataGridView dgv = new() { Dock = DockStyle.Fill, ReadOnly = true, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, SelectionMode = DataGridViewSelectionMode.FullRowSelect };
+        private readonly int _initDM;
+        private TextBox txtMa = new() { ReadOnly = true, BackColor = Color.WhiteSmoke }, txtTen = new(), txtTim = new() { PlaceholderText = "Tìm tên món..." };
+        private ComboBox cboDM = new() { DropDownStyle = ComboBoxStyle.DropDownList }, cboLocDM = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
+        private ComboBox cboDVT = new() { Items = { "Ly", "Cốc", "Đĩa", "Phần", "Chai" }, SelectedIndex = 0 };
+        private ComboBox cboTrangThai = new() { DropDownStyle = ComboBoxStyle.DropDownList, Items = { "Còn bán", "Hết hàng" }, SelectedIndex = 0 };
+        private NumericUpDown numGia = new() { Maximum = 10000000, Increment = 1000, ThousandsSeparator = true, Value = 25000 };
+        private DataGridView dgv = new() { Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, RowHeadersVisible = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, SelectionMode = DataGridViewSelectionMode.FullRowSelect, BackgroundColor = Color.White, BorderStyle = BorderStyle.None };
+        private readonly Color _brown = Color.FromArgb(78, 52, 46), _green = Color.FromArgb(46, 125, 50);
 
-        public FrmQuanLyMonAn()
+        public FrmQuanLyMonAn(int maDM = 0)
         {
-            Text = "Form 2 (TV02): Quản lý Thực đơn & Giá bán";
-            Size = new Size(980, 600);
-            StartPosition = FormStartPosition.CenterScreen;
-            Font = new Font("Segoe UI", 10F);
+            _initDM = maDM;
+            Text = "QUẢN LÝ THỰC ĐƠN & GIÁ BÁN"; Size = new Size(1060, 600); StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10F); BackColor = Color.WhiteSmoke;
+            BuildUI(); LoadCombos(); LoadData();
+        }
 
-            cboTrangThai.Items.AddRange(new object[] { "Còn bán", "Hết món" });
-            cboTrangThai.SelectedIndex = 0;
+        private void BuildUI()
+        {
+            var top = new Panel { Dock = DockStyle.Top, Height = 55, BackColor = _brown };
+            top.Controls.Add(new Label { Text = "THỰC ĐƠN & GIÁ BÁN", ForeColor = Color.White, Font = new Font("Segoe UI", 13F, FontStyle.Bold), Location = new Point(15, 14), AutoSize = true });
+            var btnDM = Btn("← Danh mục", 710, 10, 150, 35, Color.Sienna); btnDM.Click += (_, _) => { using var f = new FrmDanhMucMon(); f.ShowDialog(); LoadCombos(); LoadData(); };
+            var btnKho = Btn("→ Kho NL", 870, 10, 150, 35, Color.Teal); btnKho.Click += (_, _) => { using var f = new FrmKhoNguyenLieu(); f.ShowDialog(); };
+            top.Controls.AddRange(new Control[] { btnDM, btnKho });
 
-            var pnlTop = new Panel { Dock = DockStyle.Top, Height = 205, Padding = new Padding(12) };
-            pnlTop.Controls.AddRange(new Control[]
-            {
-                new Label { Text = "Mã món:", Location = new Point(15, 18), AutoSize = true }, txtMa,
-                new Label { Text = "Tên món:", Location = new Point(200, 18), AutoSize = true }, txtTen,
-                new Label { Text = "Danh mục:", Location = new Point(560, 18), AutoSize = true }, cboDanhMuc,
-                new Label { Text = "Đơn giá:", Location = new Point(15, 58), AutoSize = true }, numGia,
-                new Label { Text = "ĐVT:", Location = new Point(250, 58), AutoSize = true }, txtDVT,
-                new Label { Text = "Trạng thái:", Location = new Point(450, 58), AutoSize = true }, cboTrangThai
-            });
+            var left = new Panel { Dock = DockStyle.Left, Width = 330, BackColor = Color.White, Padding = new Padding(15) };
+            AddField(left, "Mã món:", txtMa, 15, 290);
+            AddField(left, "Tên món (*):", txtTen, 75, 290);
+            AddField(left, "Danh mục (*):", cboDM, 135, 240);
+            var bAddDM = Btn("+", 262, 157, 43, 29, _green); bAddDM.Click += (_, _) => { using var f = new FrmDanhMucMon(); f.ShowDialog(); LoadCombos(); };
+            AddField(left, "Đơn giá (VNĐ):", numGia, 195, 165);
+            AddField(left, "Đơn vị:", cboDVT, 195, 115, 190);
+            AddField(left, "Trạng thái:", cboTrangThai, 255, 290);
+            left.Controls.Add(bAddDM);
 
-            txtMa.SetBounds(85, 15, 95, 27);
-            txtTen.SetBounds(275, 15, 265, 27);
-            cboDanhMuc.SetBounds(645, 15, 290, 27);
-            numGia.SetBounds(85, 55, 145, 27);
-            txtDVT.SetBounds(295, 55, 130, 27);
-            cboTrangThai.SetBounds(535, 55, 160, 27);
+            var bThem = Btn("Thêm", 15, 325, 140, 36, _green);
+            bThem.Click += (_, _) => Exec(() => _bus.ThemMonAn(GetDto(0)), "Đã thêm món!");
 
-            var btnThem = new Button { Text = "Thêm món", BackColor = Color.SeaGreen, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            var btnSua = new Button { Text = "Cập nhật", BackColor = Color.SteelBlue, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            var btnXoa = new Button { Text = "Xóa món", BackColor = Color.IndianRed, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            var btnLamMoi = new Button { Text = "Làm mới", BackColor = Color.DimGray, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            var bSua = Btn("Sửa", 165, 325, 140, 36, Color.RoyalBlue);
+            bSua.Click += (_, _) => { if (int.TryParse(txtMa.Text, out int id)) Exec(() => _bus.SuaMonAn(GetDto(id)), "Đã cập nhật!"); };
 
-            btnThem.SetBounds(85, 98, 110, 34);
-            btnSua.SetBounds(205, 98, 110, 34);
-            btnXoa.SetBounds(325, 98, 110, 34);
-            btnLamMoi.SetBounds(445, 98, 110, 34);
+            var bXoa = Btn("Xóa", 15, 370, 140, 36, Color.Firebrick);
+            bXoa.Click += (_, _) => { if (int.TryParse(txtMa.Text, out int id) && MessageBox.Show("Xóa món này?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes) Exec(() => _bus.XoaMonAn(id), "Đã xóa!"); };
 
-            var lblLoc = new Label { Text = "Lọc danh mục:", Location = new Point(15, 155), AutoSize = true, Font = new Font("Segoe UI", 10F, FontStyle.Bold) };
-            cboLocDanhMuc.SetBounds(125, 151, 220, 27);
-            txtTimKiem.SetBounds(360, 151, 280, 27);
-            var btnTim = new Button { Text = "Tìm kiếm", BackColor = Color.DarkSlateBlue, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnTim.SetBounds(650, 149, 105, 31);
+            var bMoi = Btn("Làm mới", 165, 370, 140, 36, Color.Gray);
+            bMoi.Click += (_, _) => { txtMa.Clear(); txtTen.Clear(); numGia.Value = 25000; cboTrangThai.SelectedIndex = 0; };
+            left.Controls.AddRange(new Control[] { bThem, bSua, bXoa, bMoi });
 
-            pnlTop.Controls.AddRange(new Control[] { btnThem, btnSua, btnXoa, btnLamMoi, lblLoc, cboLocDanhMuc, txtTimKiem, btnTim });
+            var right = new Panel { Dock = DockStyle.Fill, Padding = new Padding(15) };
+            var filterBar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38 };
+            cboLocDM.SelectedIndexChanged += (_, _) => LoadData();
+            txtTim.Width = 220; txtTim.TextChanged += (_, _) => LoadData();
+            filterBar.Controls.AddRange(new Control[] { new Label { Text = "Lọc DM:", AutoSize = true, Margin = new Padding(0, 6, 5, 0) }, cboLocDM, txtTim });
 
-            Controls.Add(dgv);
-            Controls.Add(pnlTop);
-
-            Load += (_, _) => { LoadDanhMuc(); LoadMonAn(); };
-            cboLocDanhMuc.SelectedIndexChanged += (_, _) => LoadMonAn();
-            btnTim.Click += (_, _) => LoadMonAn();
-
-            dgv.CellClick += (_, e) =>
-            {
+            StyleGrid(dgv);
+            dgv.CellClick += (_, e) => {
                 if (e.RowIndex >= 0 && dgv.Rows[e.RowIndex].DataBoundItem is MonAnDTO m)
                 {
-                    txtMa.Text = m.MaMon.ToString();
-                    txtTen.Text = m.TenMon;
-                    cboDanhMuc.SelectedValue = m.MaDanhMuc;
-                    numGia.Value = m.DonGia;
-                    txtDVT.Text = m.DonViTinh;
-                    cboTrangThai.SelectedItem = m.TrangThai;
+                    txtMa.Text = m.MaMon.ToString(); txtTen.Text = m.TenMon; cboDM.SelectedValue = m.MaDanhMuc;
+                    numGia.Value = Math.Min(numGia.Maximum, m.DonGia); cboDVT.Text = m.DonViTinh; cboTrangThai.Text = m.TrangThai;
                 }
             };
 
-            btnThem.Click += (_, _) => Execute(() =>
-            {
-                _bus.ThemMonAn(new MonAnDTO
-                {
-                    TenMon = txtTen.Text.Trim(),
-                    MaDanhMuc = (int)(cboDanhMuc.SelectedValue ?? 1),
-                    DonGia = numGia.Value,
-                    DonViTinh = txtDVT.Text.Trim(),
-                    TrangThai = cboTrangThai.Text
-                });
-                ClearInput();
-                LoadMonAn();
-            });
-
-            btnSua.Click += (_, _) => Execute(() =>
-            {
-                int.TryParse(txtMa.Text, out int ma);
-                _bus.SuaMonAn(new MonAnDTO
-                {
-                    MaMon = ma,
-                    TenMon = txtTen.Text.Trim(),
-                    MaDanhMuc = (int)(cboDanhMuc.SelectedValue ?? 1),
-                    DonGia = numGia.Value,
-                    DonViTinh = txtDVT.Text.Trim(),
-                    TrangThai = cboTrangThai.Text
-                });
-                LoadMonAn();
-            });
-
-            btnXoa.Click += (_, _) => Execute(() =>
-            {
-                int.TryParse(txtMa.Text, out int ma);
-                if (MessageBox.Show("Xóa món ăn này khỏi thực đơn?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
-                {
-                    _bus.XoaMonAn(ma);
-                    ClearInput();
-                    LoadMonAn();
-                }
-            });
-
-            btnLamMoi.Click += (_, _) => { ClearInput(); txtTimKiem.Clear(); cboLocDanhMuc.SelectedIndex = 0; LoadMonAn(); };
+            right.Controls.Add(dgv); right.Controls.Add(filterBar);
+            Controls.AddRange(new Control[] { right, left, top });
         }
 
-        private void LoadDanhMuc()
+        private MonAnDTO GetDto(int id) => new()
         {
-            var list1 = _bus.LayDanhSachDanhMuc();
-            cboDanhMuc.DataSource = list1;
-            cboDanhMuc.DisplayMember = "TenDanhMuc";
-            cboDanhMuc.ValueMember = "MaDanhMuc";
+            MaMon = id, TenMon = txtTen.Text.Trim(), MaDanhMuc = Convert.ToInt32(cboDM.SelectedValue),
+            DonGia = numGia.Value, DonViTinh = cboDVT.Text.Trim(), TrangThai = cboTrangThai.Text
+        };
 
-            var list2 = _bus.LayDanhSachDanhMuc();
-            list2.Insert(0, new DanhMucMonDTO { MaDanhMuc = 0, TenDanhMuc = "-- Tất cả danh mục --" });
-            cboLocDanhMuc.DataSource = list2;
-            cboLocDanhMuc.DisplayMember = "TenDanhMuc";
-            cboLocDanhMuc.ValueMember = "MaDanhMuc";
-        }
-
-        private void LoadMonAn()
+        private void LoadCombos()
         {
-            int maDM = cboLocDanhMuc.SelectedValue is int id ? id : 0;
-            dgv.DataSource = _bus.LayDanhSachMonAn(maDM, txtTimKiem.Text);
-            if (dgv.Columns["MaDanhMuc"] != null) dgv.Columns["MaDanhMuc"]!.Visible = false;
+            var list = _bus.LayDanhSachDanhMuc();
+            cboDM.DataSource = list; cboDM.DisplayMember = "TenDanhMuc"; cboDM.ValueMember = "MaDanhMuc";
+            var listLoc = _bus.LayDanhSachDanhMuc();
+            listLoc.Insert(0, new DanhMucMonDTO { MaDanhMuc = 0, TenDanhMuc = "-- Tất cả --" });
+            cboLocDM.DataSource = listLoc; cboLocDM.DisplayMember = "TenDanhMuc"; cboLocDM.ValueMember = "MaDanhMuc";
+            if (_initDM > 0) { cboLocDM.SelectedValue = _initDM; cboDM.SelectedValue = _initDM; }
         }
 
-        private void ClearInput() { txtMa.Clear(); txtTen.Clear(); txtDVT.Clear(); numGia.Value = 0; cboTrangThai.SelectedIndex = 0; }
-        private void Execute(Action action)
+        private void LoadData()
         {
-            try { action(); }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            int maDM = int.TryParse($"{cboLocDM.SelectedValue}", out int id) ? id : 0;
+            dgv.DataSource = _bus.LayDanhSachMonAn(maDM, txtTim.Text.Trim());
+            if (dgv.Columns.Contains("MaDanhMuc")) dgv.Columns["MaDanhMuc"].Visible = false;
+            if (dgv.Columns.Contains("DonGia")) dgv.Columns["DonGia"].DefaultCellStyle.Format = "N0";
         }
+
+        private void Exec(Action act, string msg) { try { act(); MessageBox.Show(msg); LoadData(); } catch (Exception ex) { MessageBox.Show(ex.Message, "Lỗi"); } }
+        private static void AddField(Panel p, string lbl, Control c, int y, int w, int x = 15) { p.Controls.Add(new Label { Text = lbl, Location = new Point(x, y), AutoSize = true }); c.Location = new Point(x, y + 22); c.Width = w; p.Controls.Add(c); }
+        private static Button Btn(string t, int x, int y, int w, int h, Color bg) => new() { Text = t, Location = new Point(x, y), Size = new Size(w, h), BackColor = bg, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Cursor = Cursors.Hand };
+        private void StyleGrid(DataGridView g) { g.EnableHeadersVisualStyles = false; g.ColumnHeadersDefaultCellStyle.BackColor = _brown; g.ColumnHeadersDefaultCellStyle.ForeColor = Color.White; g.ColumnHeadersHeight = 35; g.RowTemplate.Height = 32; }
     }
 }
