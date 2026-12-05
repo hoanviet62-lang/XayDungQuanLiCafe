@@ -201,6 +201,13 @@ namespace QuanLyQuanAn.Forms
                 da.Fill(dt);
 
                 dgv.DataSource = dt;
+                dgv.Columns["MaNV"].HeaderText = "Mã nhân viên";
+                dgv.Columns["HoTen"].HeaderText = "Họ và tên";
+                dgv.Columns["ChucVu"].HeaderText = "Chức vụ";
+                dgv.Columns["SoDienThoai"].HeaderText = "Số điện thoại";
+                dgv.Columns["TaiKhoan"].HeaderText = "Tài khoản";
+                dgv.Columns["LuongCoBan"].HeaderText = "Lương cơ bản";
+                dgv.Columns["TrangThai"].HeaderText = "Trạng thái";
             }
             catch (Exception ex)
             {

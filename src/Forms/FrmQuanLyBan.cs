@@ -12,7 +12,7 @@ namespace QuanLyQuanAn.Forms
         private readonly DataGridView dgvBan = new DataGridView();
         private readonly FlowLayoutPanel pnlSoDo = new FlowLayoutPanel();
         private readonly TextBox txtTenBan = new TextBox();
-        private readonly TextBox txtKhuVuc = new TextBox();
+        private readonly ComboBox cboKhuVuc = new ComboBox();
         private readonly NumericUpDown numSucChua = new NumericUpDown();
         private readonly ComboBox cboTrangThai = new ComboBox();
 
@@ -30,8 +30,8 @@ namespace QuanLyQuanAn.Forms
         {
             Text = "QUẢN LÝ SƠ ĐỒ BÀN CAFE";
             StartPosition = FormStartPosition.CenterScreen;
-            Size = new Size(1050, 680);
-            MinimumSize = new Size(900, 580);
+            Size = new Size(1100, 680);
+            MinimumSize = new Size(1100, 580);
             Font = new Font("Segoe UI", 10F);
             BackColor = Color.FromArgb(245, 239, 230);
 
@@ -53,7 +53,17 @@ namespace QuanLyQuanAn.Forms
             txtTenBan.SetBounds(120, 17, 230, 30);
 
             ThemNhan(pnlNhap, "Khu vực:", 390, 20);
-            txtKhuVuc.SetBounds(485, 17, 230, 30);
+
+            cboKhuVuc.SetBounds(485, 17, 230, 30);
+            cboKhuVuc.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            cboKhuVuc.Items.AddRange(new object[]
+            { "Trong nhà","Ngoài sân"});
+
+            cboKhuVuc.SelectedIndex = 0;
+
+            ThemNhan(pnlNhap, "Khu vực:", 390, 20);
+            cboKhuVuc.SetBounds(485, 17, 230, 30);
 
             ThemNhan(pnlNhap, "Sức chứa:", 25, 65);
             numSucChua.SetBounds(120, 62, 120, 30);
@@ -69,23 +79,25 @@ namespace QuanLyQuanAn.Forms
             });
             cboTrangThai.SelectedIndex = 0;
 
-            Button btnThem = TaoNut("Thêm bàn", 25, 115);
-            Button btnSua = TaoNut("Cập nhật", 155, 115);
-            Button btnNgung = TaoNut("Ngừng sử dụng", 285, 115);
-            Button btnTai = TaoNut("Tải danh sách", 415, 115);
-            Button btnMoi = TaoNut("Làm mới", 545, 115);
-            Button btnXoa = TaoNut("Xóa bàn", 675, 115);
+            Button btnThem = TaoNut("Thêm bàn", 20, 115);
+            Button btnSua = TaoNut("Cập nhật", 165, 115);
+            Button btnNgung = TaoNut("Ngừng sử dụng", 310, 115);
+            Button btnTiepTuc = TaoNut("Tiếp tục sử dụng", 455, 115);
+            Button btnTai = TaoNut("Tải danh sách", 600, 115);
+            Button btnMoi = TaoNut("Làm mới", 745, 115);
+            Button btnXoa = TaoNut("Xóa bàn", 890, 115);
 
             btnXoa.Click += delegate { XoaBan(); };
             btnThem.Click += delegate { ThemBan(); };
             btnSua.Click += delegate { CapNhatBan(); };
             btnNgung.Click += delegate { NgungSuDungBan(); };
+            btnTiepTuc.Click += delegate { TiepTucSuDungBan(); };
             btnTai.Click += delegate { TaiDanhSachBan(); };
             btnMoi.Click += delegate { LamMoi(); };
 
             pnlNhap.Controls.AddRange(new Control[] {
-                txtTenBan, txtKhuVuc, numSucChua, cboTrangThai,
-                btnThem, btnSua, btnNgung, btnTai, btnMoi ,btnXoa
+                txtTenBan, cboKhuVuc, numSucChua, cboTrangThai,
+                btnThem, btnSua, btnNgung, btnTiepTuc, btnTai, btnMoi ,btnXoa
             });
 
             dgvBan.Dock = DockStyle.Fill;
@@ -121,6 +133,7 @@ namespace QuanLyQuanAn.Forms
             btnThem.BackColor = Color.FromArgb(76, 140, 90);
             btnSua.BackColor = Color.FromArgb(65, 105, 140);
             btnNgung.BackColor = Color.FromArgb(150, 105, 65);
+            btnTiepTuc.BackColor = Color.FromArgb(40, 150, 110);
             btnTai.BackColor = Color.FromArgb(78, 52, 46);
             btnMoi.BackColor = Color.FromArgb(120, 110, 95);
             btnXoa.BackColor = Color.FromArgb(180, 65, 60);
@@ -212,10 +225,12 @@ namespace QuanLyQuanAn.Forms
         {
             Button btn = new Button();
             btn.Text = noiDung;
-            btn.SetBounds(x, y, 115, 36);
+            btn.SetBounds(x, y, 140, 40);
             btn.BackColor = Color.FromArgb(78, 52, 46);
             btn.ForeColor = Color.White;
             btn.FlatStyle = FlatStyle.Flat;
+            btn.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btn.TextAlign = ContentAlignment.MiddleCenter;
             btn.Cursor = Cursors.Hand;
             return btn;
         }
@@ -275,7 +290,12 @@ namespace QuanLyQuanAn.Forms
 
             maBanDangChon = Convert.ToInt32(row.Cells["MaBan"].Value);
             txtTenBan.Text = Convert.ToString(row.Cells["TenBan"].Value);
-            txtKhuVuc.Text = Convert.ToString(row.Cells["KhuVuc"].Value);
+            string khuVuc = Convert.ToString(row.Cells["KhuVuc"].Value);
+
+            if (cboKhuVuc.Items.Contains(khuVuc))
+                cboKhuVuc.SelectedItem = khuVuc;
+            else
+                cboKhuVuc.SelectedIndex = 0;
 
             decimal sucChua = Convert.ToDecimal(row.Cells["SucChua"].Value);
             if (sucChua < numSucChua.Minimum) sucChua = numSucChua.Minimum;
@@ -297,11 +317,14 @@ namespace QuanLyQuanAn.Forms
                 txtTenBan.Focus();
                 return false;
             }
-            if (string.IsNullOrWhiteSpace(txtKhuVuc.Text))
+            if (string.IsNullOrWhiteSpace(cboKhuVuc.Text))
             {
-                MessageBox.Show("Vui lòng nhập khu vực.");
-                txtKhuVuc.Focus();
-                return false;
+                if (cboKhuVuc.SelectedIndex < 0)
+                {
+                    MessageBox.Show("Vui lòng chọn khu vực.");
+                    cboKhuVuc.Focus();
+                    return false;
+                }
             }
             if (cboTrangThai.SelectedIndex < 0)
             {
@@ -383,7 +406,7 @@ namespace QuanLyQuanAn.Forms
         private void GanThamSo(SqlCommand cmd)
         {
             cmd.Parameters.Add("@TenBan", SqlDbType.NVarChar, 50).Value = txtTenBan.Text.Trim();
-            cmd.Parameters.Add("@KhuVuc", SqlDbType.NVarChar, 50).Value = txtKhuVuc.Text.Trim();
+            cmd.Parameters.Add("@KhuVuc", SqlDbType.NVarChar, 50).Value = cboKhuVuc.Text;
             cmd.Parameters.Add("@SucChua", SqlDbType.Int).Value = Decimal.ToInt32(numSucChua.Value);
             cmd.Parameters.Add("@TrangThai", SqlDbType.NVarChar, 30).Value = cboTrangThai.Text;
         }
@@ -425,6 +448,60 @@ namespace QuanLyQuanAn.Forms
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi ngừng sử dụng bàn.\n" + ex.Message, "Lỗi");
+            }
+        }
+        private void TiepTucSuDungBan()
+        {
+            if (maBanDangChon <= 0)
+            {
+                MessageBox.Show("Vui lòng chọn bàn cần tiếp tục sử dụng.");
+                return;
+            }
+
+            if (cboTrangThai.Text != "Ngừng sử dụng")
+            {
+                MessageBox.Show("Chỉ có thể tiếp tục sử dụng bàn đang ngừng sử dụng.");
+                return;
+            }
+
+            DialogResult xacNhan = MessageBox.Show(
+                "Bạn có muốn tiếp tục sử dụng bàn " + txtTenBan.Text + " không?",
+                "Xác nhận",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (xacNhan != DialogResult.Yes) return;
+
+            try
+            {
+                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+
+                    string sql = @"UPDATE BanAn
+                           SET TrangThai = N'Trống'
+                           WHERE MaBan = @MaBan";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.Add("@MaBan", SqlDbType.Int).Value = maBanDangChon;
+
+                        if (cmd.ExecuteNonQuery() == 0)
+                        {
+                            MessageBox.Show("Không tìm thấy bàn.");
+                            return;
+                        }
+                    }
+                }
+
+                MessageBox.Show("Bàn đã được tiếp tục sử dụng!");
+
+                TaiDanhSachBan();
+                LamMoi();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi tiếp tục sử dụng bàn: " + ex.Message);
             }
         }
         private void XoaBan()
@@ -491,7 +568,7 @@ namespace QuanLyQuanAn.Forms
         {
             maBanDangChon = 0;
             txtTenBan.Clear();
-            txtKhuVuc.Clear();
+            cboKhuVuc.SelectedIndex = 0;
             numSucChua.Value = 4;
             cboTrangThai.SelectedIndex = 0;
             dgvBan.ClearSelection();
