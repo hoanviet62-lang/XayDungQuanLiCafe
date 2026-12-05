@@ -70,9 +70,9 @@ namespace QuanLyQuanAn.Forms
             pnlHeader.Controls.Add(lblApp);
 
             var grpPhan1 = TaoNhomChucNang("PHẦN 1: BÁN HÀNG & KHÁCH HÀNG (TV01)", 25);
-            var btnP1_1 = TaoNut("1. Lập Hóa đơn & Order (POS)", 45, Color.SteelBlue);
-            var btnP1_2 = TaoNut("2. Quản lý Hóa đơn & Thanh toán", 110, Color.SteelBlue);
-            var btnP1_3 = TaoNut("3. Khách hàng & Tích điểm", 175, Color.SteelBlue);
+            var btnP1_1 = TaoNut("1. Lập Hóa đơn & Order (POS)", 50, Color.SteelBlue);
+            var btnP1_2 = TaoNut("2. Quản lý Hóa đơn & Thanh toán", 112, Color.SteelBlue);
+            var btnP1_3 = TaoNut("3. Khách hàng & Tích điểm", 174, Color.SteelBlue);
 
             btnP1_1.Click += (_, _) => new FrmLapHoaDonPOS().ShowDialog();
             btnP1_2.Click += (_, _) => new FrmQuanLyHoaDon().ShowDialog();
@@ -81,9 +81,9 @@ namespace QuanLyQuanAn.Forms
             grpPhan1.Controls.AddRange(new Control[] { btnP1_1, btnP1_2, btnP1_3 });
 
             var grpPhan2 = TaoNhomChucNang("PHẦN 2: THỰC ĐƠN & KHO (TV02)", 365);
-            var btnP2_1 = TaoNut("1. Quản lý Danh mục Đồ uống", 45, Color.SeaGreen);
-            var btnP2_2 = TaoNut("2. Quản lý Thực đơn & Giá bán", 110, Color.SeaGreen);
-            var btnP2_3 = TaoNut("3. Quản lý Kho & Nhập nguyên liệu", 175, Color.SeaGreen);
+            var btnP2_1 = TaoNut("1. Quản lý Danh mục Đồ uống", 50, Color.SeaGreen);
+            var btnP2_2 = TaoNut("2. Quản lý Thực đơn & Giá bán", 112, Color.SeaGreen);
+            var btnP2_3 = TaoNut("3. Quản lý Kho & Nhập nguyên liệu", 174, Color.SeaGreen);
 
             btnP2_1.Click += (_, _) => new FrmDanhMucMon().ShowDialog();
             btnP2_2.Click += (_, _) => new FrmQuanLyMonAn().ShowDialog();
@@ -92,9 +92,9 @@ namespace QuanLyQuanAn.Forms
             grpPhan2.Controls.AddRange(new Control[] { btnP2_1, btnP2_2, btnP2_3 });
 
             var grpPhan3 = TaoNhomChucNang("PHẦN 3: BÀN, NHÂN SỰ & BÁO CÁO (TV03)", 705);
-            var btnP3_1 = TaoNut("1. Quản lý Sơ đồ Bàn Cafe", 45, Color.DarkSlateBlue);
-            var btnP3_2 = TaoNut("2. Quản lý Nhân viên & Tài khoản", 110, Color.DarkSlateBlue);
-            var btnP3_3 = TaoNut("3. Báo cáo Thống kê Doanh thu", 175, Color.DarkSlateBlue);
+            var btnP3_1 = TaoNut("1. Quản lý Sơ đồ Bàn Cafe", 50, Color.DarkSlateBlue);
+            var btnP3_2 = TaoNut("2. Quản lý Nhân viên & Tài khoản", 112, Color.DarkSlateBlue);
+            var btnP3_3 = TaoNut("3. Báo cáo Thống kê Doanh thu", 174, Color.DarkSlateBlue);
 
             btnP3_1.Click += (_, _) => new FrmQuanLyBan().ShowDialog();
             btnP3_2.Click += (_, _) => new FrmQuanLyNhanVien().ShowDialog();
@@ -105,16 +105,28 @@ namespace QuanLyQuanAn.Forms
             Controls.AddRange(new Control[] { pnlHeader, grpPhan1, grpPhan2, grpPhan3 });
         }
 
-        private static GroupBox TaoNhomChucNang(string title, int x)
+        private static Panel TaoNhomChucNang(string title, int x)
         {
-            return new GroupBox
+            var pnl = new Panel
+            {
+                Location = new Point(x, 88),
+                Size = new Size(320, 248),
+                BackColor = Color.FromArgb(145, 25, 22, 20),
+                Padding = new Padding(12)
+            };
+
+            var lblTitle = new Label
             {
                 Text = title,
-                Location = new Point(x, 90),
-                Size = new Size(320, 350),
-                BackColor = Color.White,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                Location = new Point(16, 14),
+                Size = new Size(288, 26),
+                ForeColor = Color.White,
+                BackColor = Color.Transparent,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
             };
+
+            pnl.Controls.Add(lblTitle);
+            return pnl;
         }
 
         private static Button TaoNut(string text, int y, Color bgColor)
@@ -127,7 +139,7 @@ namespace QuanLyQuanAn.Forms
                 BackColor = bgColor,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
 
