@@ -176,3 +176,31 @@ INSERT INTO ChiTietHoaDon (MaHD, MaMon, SoLuong, DonGiaBan) VALUES
 (2, 1, 1, 29000),
 (2, 8, 1, 45000);
 GO  
+USE QuanLyQuanAnDB;
+GO
+
+-- 1. Thêm khách hàng mẫu để có đủ mã từ 1 đến 20
+DECLARE @i INT = 1;
+WHILE @i <= 20
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM dbo.KhachHang WHERE MaKH = @i)
+    BEGIN
+        INSERT INTO dbo.KhachHang (TenKH, SoDienThoai, DiemTichLuy, HangThanhVien)
+        VALUES (CONCAT(N'Khách hàng ', @i), CONCAT('09000000', RIGHT('00' + CAST(@i AS VARCHAR(2)), 2)), 0, N'Thường');
+    END
+    SET @i = @i + 1;
+END
+GO
+
+-- 2. Thêm bàn mẫu để có đủ mã từ 1 đến 20
+DECLARE @b INT = 1;
+WHILE @b <= 20
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM dbo.BanAn WHERE MaBan = @b)
+    BEGIN
+        INSERT INTO dbo.BanAn (TenBan, KhuVuc)
+        VALUES (CONCAT(N'Bàn ', @b), N'Tầng 1');
+    END
+    SET @b = @b + 1;
+END
+GO
